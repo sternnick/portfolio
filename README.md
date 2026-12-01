@@ -7,8 +7,9 @@ Live: https://portfolio.sterniotis.com/
 
 ## What lives in this repository
 
-- `main` holds this `README.md` and `LICENSE`, and nothing else. It is one commit, the repository's
-  creation, and it is not an authoring surface.
+- `main` holds this `README.md` and `LICENSE`, and nothing else. It is not an authoring surface: what it
+  carries is the repository's creation commit and, since then, the occasional wording fix to this file,
+  merged through a pull request. Nothing the site shows is read from this branch.
 - `gh-pages` holds the Hugo build artifact that GitHub Pages serves. CI replaces that branch in full on
   every deploy and keeps it at one commit.
 
