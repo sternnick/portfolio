@@ -1,0 +1,304 @@
+/* Design system for the public portfolio site.
+   No external fonts, no CDN, no JS: the site must render identically offline and inside the CI
+   container, and a portfolio page has no business making third-party requests.
+
+   Palette: slate neutrals with a deep-blue accent. Light and dark are both first-class. */
+
+:root {
+  --bg: #f7f9fc;
+  --surface: #ffffff;
+  --ink: #0f172a;
+  --body: #334155;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --accent: #1e3a8a;
+  --accent-2: #2563eb;
+  /* Foreground on an --accent fill. It is a token rather than a literal because the accent INVERTS
+     between the two schemes: #1e3a8a in light needs white (10.4:1), #93b4f5 in dark needs the page
+     background (9.0:1), and the same white on the dark accent is 2.08:1, which fails WCAG 2 AA for
+     body-size text. Declaring it once here is what stops a future accent change reintroducing the bug
+     in whichever scheme nobody was looking at. */
+  --accent-fg: #ffffff;
+  --chip: #eef2ff;
+  --chiptext: #1e3a8a;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .12);
+  --radius: 14px;
+  /* Layout Single Source of Truth - owner decision 2026-12-11 (Option B).
+     --content-max is the outer container every page shares: header, footer, homepage,
+     section lists and prose articles are all this width. --measure is the readable prose
+     column inside a prose article. --gutter is the side padding every container keeps.
+     A width lives here once; no layout rule below hard-codes one any more, and changing a
+     value here moves the whole site with it.
+     Deliberately NOT tokenized: the 34rem mobile breakpoint. Media queries cannot read
+     custom properties in plain CSS, and a token no rule can consume is a lie - the two
+     @media (max-width: 34rem) rules carry that literal and must be changed together. */
+  --content-max: 64rem;
+  --measure: 44rem;
+  --gutter: 1.25rem;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1220;
+    --surface: #111a2b;
+    --ink: #e8edf7;
+    --body: #c2ccdb;
+    --muted: #8d9bb0;
+    --line: #22304a;
+    --accent: #93b4f5;
+    --accent-2: #a9c6ff;
+    /* Dark mode's accent is a light blue, so the button text becomes the page background: 8.99:1 on
+       --accent and 10.88:1 on the --accent-2 hover, against 2.08:1 and 1.72:1 for white. */
+    --accent-fg: var(--bg);
+    --chip: #1a2740;
+    --chiptext: #bcd2ff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 30px -16px rgba(0, 0, 0, .6);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--body);
+  font: 400 1.0625rem/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.wrap { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--gutter); }
+
+a { color: var(--accent-2); text-underline-offset: 3px; }
+h1, h2, h3 { color: var(--ink); line-height: 1.18; letter-spacing: -.015em; margin: 0; }
+p, ul, ol, dl, table, pre, blockquote { margin: 0 0 1rem; }
+
+.skip-link { position: absolute; left: -9999px; top: 0; }
+.skip-link:focus {
+  left: 1rem; top: 1rem; z-index: 20; background: var(--surface);
+  padding: .5rem .75rem; border-radius: 8px; border: 1px solid var(--line);
+}
+
+/* ---------- header ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 10;
+  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 64px; }
+.brand {
+  display: flex; align-items: center; gap: .55rem;
+  font-weight: 650; color: var(--ink); text-decoration: none; letter-spacing: -.01em;
+}
+.brand .mark {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), #3b82f6);
+  display: grid; place-items: center; color: #fff; font-size: .78rem; font-weight: 700;
+}
+.site-nav ul { display: flex; gap: 1.15rem; list-style: none; margin: 0; padding: 0; font-size: .94rem; }
+.site-nav a { color: var(--muted); text-decoration: none; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); }
+
+/* ---------- hero ---------- */
+.hero { padding: 4.5rem 0 3rem; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: .5rem;
+  font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--chiptext); background: var(--chip); padding: .35rem .7rem; border-radius: 999px;
+}
+.hero h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 1.1rem 0 .9rem; font-weight: 700; }
+.hero .lead { font-size: clamp(1.05rem, 2.1vw, 1.22rem); max-width: var(--measure); margin: 0 0 1rem; }
+.hero .where { color: var(--muted); font-size: .96rem; margin: 0 0 1.4rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1.8rem; padding: 0; list-style: none; }
+.chips li {
+  font-size: .82rem; font-weight: 550; color: var(--chiptext); background: var(--chip);
+  border: 1px solid color-mix(in srgb, var(--chiptext) 12%, transparent);
+  padding: .3rem .65rem; border-radius: 999px;
+}
+.cta { display: flex; flex-wrap: wrap; gap: .65rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: .45rem;
+  padding: .62rem 1.05rem; border-radius: 10px;
+  font-size: .95rem; font-weight: 600; text-decoration: none;
+  border: 1px solid transparent; transition: .15s ease;
+}
+.btn-primary { background: var(--accent); color: var(--accent-fg); }
+.btn-primary:hover { background: var(--accent-2); }
+.btn-ghost { border-color: var(--line); color: var(--ink); background: var(--surface); }
+.btn-ghost:hover { border-color: var(--accent-2); }
+
+/* ---------- sections ---------- */
+.section { padding: 2.6rem 0; }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 1rem; margin-bottom: 1.3rem; flex-wrap: wrap;
+}
+.section-head h2 { font-size: 1.35rem; font-weight: 650; }
+.section-head p { margin: 0; color: var(--muted); font-size: .92rem; }
+
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.25rem; box-shadow: var(--shadow);
+  transition: transform .16s ease, border-color .16s ease;
+}
+.card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent-2) 35%, var(--line)); }
+/* Two selectors, one rule: the card heading is an h3 on the homepage and an h2 on /projects/, because the
+   level is chosen by the caller (see partials/project-card.html) to keep axe's heading-order rule happy on
+   both surfaces. The typography must not depend on which one it was given, or fixing the outline would
+   cost the card its size. */
+.card h2,
+.card h3 { font-size: 1rem; font-weight: 650; margin: 0 0 .4rem; display: flex; align-items: center; gap: .55rem; }
+.card p { margin: 0; font-size: .94rem; line-height: 1.55; }
+.card .meta { color: var(--muted); font-size: .86rem; margin: .1rem 0 .5rem; }
+
+.ico {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px;
+  display: grid; place-items: center; background: var(--chip); color: var(--chiptext);
+}
+.ico svg { width: 16px; height: 16px; }
+
+.card-link {
+  display: inline-flex; align-items: center; gap: .35rem;
+  margin-top: .9rem; font-size: .86rem; font-weight: 600;
+  color: var(--accent-2); text-decoration: none;
+}
+.card-link svg { width: 13px; height: 13px; }
+.card-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: .45rem; margin-top: .8rem;
+  font-size: .78rem; font-weight: 600; color: var(--chiptext);
+  border: 1px solid color-mix(in srgb, var(--chiptext) 22%, transparent);
+  padding: .28rem .55rem; border-radius: 999px;
+}
+.badge svg { width: 13px; height: 13px; }
+
+/* ---------- evidence band ---------- */
+.band {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1.4rem 1.5rem; display: flex; gap: 1.2rem;
+  align-items: center; justify-content: space-between; flex-wrap: wrap;
+}
+.band h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
+.band p { margin: 0; font-size: .94rem; max-width: 40rem; }
+
+/* ---------- prose pages (project pages, 404) ---------- */
+/* Layout SSOT (Option B, 2026-12-11): the article box IS the standard outer container - the
+   same var(--content-max) .wrap gives every other page - centered, standard gutter. The prose
+   inside is capped at var(--measure): a readable column centered in the box. The cap rules
+   live below the element rules they must override in the cascade. */
+.page { padding: 3rem var(--gutter) 2rem; max-width: var(--content-max); margin-inline: auto; }
+.page h1 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); margin-bottom: .6rem; }
+.lede { font-size: 1.08rem; color: var(--muted); margin-bottom: 1.6rem; }
+.page h2 { font-size: 1.25rem; margin: 2.2rem 0 .7rem; }
+.page h3 { font-size: 1.05rem; margin: 1.6rem 0 .5rem; }
+.page ul, .page ol { padding-left: 1.2rem; }
+.page li { margin-bottom: .35rem; }
+.page-meta { color: var(--muted); font-size: .9rem; margin-top: 2rem; }
+/* Measure cap: every direct child of a prose article is prose or a section box; both cap at
+   the readable measure and center inside the container. Specificity note, measured: these
+   selectors are one class + one type, equal to the .page h1/h2/h3 rules above and LATER in
+   the file, so the cascade gives them the horizontal margins those rules' shorthands zero
+   (.page h2 sets margin: 2.2rem 0 .7rem). .project .lede is two classes and would beat
+   .page > p on margin, so the lede gets its own rule. Do not move this block above the
+   rules it overrides. */
+.page > h1, .page > h2, .page > h3, .page > p, .page > ul, .page > ol, .page > dl,
+.page > blockquote, .page > pre, .page > table, .page > header, .page > section {
+  max-width: var(--measure);
+  margin-inline: auto;
+}
+.page > p.lede { margin-inline: auto; }
+
+table { border-collapse: collapse; width: 100%; font-size: .93rem; }
+th, td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 650; color: var(--ink); }
+
+pre {
+  overflow-x: auto; padding: .85rem 1rem;
+  border: 1px solid var(--line); border-radius: 8px; font-size: .88rem;
+  background: var(--surface);
+}
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .94em; }
+pre code { font-size: inherit; }
+
+blockquote {
+  margin-left: 0; padding-left: 1rem; border-left: 3px solid var(--line); color: var(--muted);
+}
+
+/* ---------- footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--line); margin-top: 2.5rem; padding: 1.6rem 0 2.4rem;
+  color: var(--muted); font-size: .9rem;
+}
+.site-footer .wrap { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.site-footer p { margin: 0; }
+
+/* 34rem is the mobile breakpoint constant documented in :root - media queries cannot read
+   custom properties, so this literal and the one in the timeline block below ARE the standard. */
+@media (max-width: 34rem) {
+  .site-nav ul { display: none; }
+  .hero { padding: 3rem 0 2rem; }
+  .card { padding: 1.1rem; }
+  .wrap { padding: 0 1rem; }
+  .page { padding: 3rem 1rem 2rem; }
+}
+
+/* ---------- project pages: scope line, tags, diagram ---------- */
+/*
+ * The scope line sits under the title and is the first thing a reader gets: scale, stated in its own
+ * terms ("Home lab: five hosts, one operator"). It is deliberately not a badge and not muted to
+ * invisibility - it is a fact the reader needs before the prose, and a claim about scale that only
+ * appears in a limitations list is a claim that reads as bigger than it is.
+ */
+.project .scope { margin: .35rem 0 .9rem; color: var(--muted); font-size: 1.02rem; }
+/* The outcome lede: one sentence, set larger than the prose, and the same sentence the homepage card
+   prints. It is the line a reader who does not scroll still gets. */
+.project .lede { margin: 0 0 1.1rem; color: var(--ink); font-size: 1.18rem; line-height: 1.5; }
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; margin: .2rem 0 0; }
+.tags li { border: 1px solid var(--line); border-radius: 999px; padding: .18rem .62rem; font-size: .84rem; color: var(--muted); }
+.links li { margin: .3rem 0; }
+/* Diagram frames. The rendered SVG owns its own fills and its canvas is transparent (see
+   scripts/render-diagrams.py), so a page must not paint anything behind it. The white panel that used to
+   sit here is the reason six generated diagrams looked like six broken images on a dark theme.
+
+   There is deliberately no card-sized variant. A diagram is 1,200-1,400 units wide, so in a 480 px card it
+   lands at 60-95 px tall: unreadable, and the card stopped shipping one. The one-family shape rules -
+   landscape, under 1,500 units, transparent canvas - are still enforced on the artifact itself, in
+   scripts/render-diagrams.py, because they are what keeps the pages consistent. */
+.diagram { margin: 1rem 0 0; }
+.diagram img {
+  width: 100%; height: auto; max-height: 30rem; object-fit: contain; display: block;
+  border: 1px solid var(--line); border-radius: 12px; background: transparent; padding: .6rem;
+}
+.diagram figcaption { color: var(--muted); font-size: .88rem; margin-top: .5rem; }
+
+/* Experience, generated from the CV by scripts/gen-experience.py. The card is a job; the timeline is the
+   rest of the working life in one line each, set so it reads as a list of years rather than as five more
+   cards competing with the three that matter. */
+.card-job .meta { font-size: .95rem; }
+.timeline-head { margin: 1.6rem 0 .5rem; color: var(--muted); font-size: .8rem; font-weight: 600;
+                 letter-spacing: .06em; text-transform: uppercase; }
+.timeline { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.timeline li {
+  display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
+  padding: .5rem 0; border-bottom: 1px solid var(--line); font-size: .97rem;
+}
+.timeline .at { color: var(--muted); }
+.timeline .yrs { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 34rem) { .timeline li { flex-wrap: wrap; } }
+
+/* The consulting block, generated from the CV's own list of what the practice does. It is set as a list
+   of services rather than as a pitch: the sentences are the CV's, and a "why choose me" paragraph next to
+   them would only compete with them. */
+.consult { border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.3rem; }
+.consult h2 { margin: 0 0 .2rem; font-size: 1.15rem; }
+.consult-contact { margin: .8rem 0 0; }
+.consult-contact a { font-weight: 600; }
+.card-job .ctx { color: var(--muted); font-size: .9rem; margin-top: .45rem; }
+.consult ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 1.6rem; }
+.consult li { padding-left: 1.1rem; position: relative; margin: 0 0 .45rem; break-inside: avoid; }
+.consult li::before { content: ""; position: absolute; left: 0; top: .55em; width: .5rem; height: .5rem;
+                      border-radius: 50%; background: var(--accent); }
